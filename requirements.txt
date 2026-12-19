@@ -37,6 +37,7 @@ phoneintel==1.1.1
 phonenumbers==8.13.42
 pipreqs==0.4.13
 protobuf==7.36.2
+psutil==7.2.2
 pycparser==3.11
 Pygments==2.21.0
 python-dateutil==2.9.0.post0

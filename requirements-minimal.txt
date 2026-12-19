@@ -1,0 +1,21 @@
+# ============================================================
+#  DEPENDENSI MINIMAL - inti AI lokal (Mesin)
+#  Cukup buat: chat LLM + web search + cek sistem.
+#
+#  Fitur lengkap (musik / suara / vision / baca-web)
+#  -> pakai requirements.txt
+#
+#  Instal:  pip install -r requirements-minimal.txt
+# ============================================================
+
+# HTTP client (web search via Serper, fetch, dll)
+requests==2.32.3
+
+# UI terminal (panel, prompt, warna)
+rich==15.0.0
+
+# Baca config.yaml
+PyYAML==6.0.3
+
+# Cek RAM/sistem (dipakai main.py - WAJIB, dulu lupa masuk requirements.txt)
+psutil==7.2.2
