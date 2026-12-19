@@ -1,0 +1,23 @@
+{
+  "model": "Qwen3.8-2B-Uncensored-Q4_K_M",
+  "messages": [{"role": "user", "content": "Hitung 25 * 4"}],
+  "max_tokens": 100,
+  "temperature": 0.7,
+  "stream": false,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "hitung_matematika",
+        "description": "Hitung ekspresi matematika",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "ekspresi": {"type": "string", "description": "Ekspresi matematika seperti 2+2 atau 5*10"}
+          },
+          "required": ["ekspresi"]
+        }
+      }
+    }
+  ]
+}

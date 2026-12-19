@@ -1,0 +1,14 @@
+{
+  "rag_triggers": [
+    {
+      "pattern": "harga"
+    },
+
+    {
+      "pattern": "kurs rupiah"
+    },
+    {
+      "pattern": "jadwal"
+    }
+  ]
+}
