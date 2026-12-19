@@ -20,6 +20,60 @@ AI lokal buat **Termux / Android** — jalanin LLM (format GGUF) langsung di HP.
 
 - Musik, TTS/STT (suara), vision/gambar, baca-web (ekstrak isi halaman).
 
+## 🚀 Quickstart (buat yang baru)
+
+Belum pernah pakai Termux? Ikut ini dari nol:
+
+**1. Install Termux** — dari **F-Droid** atau [termux.dev](https://termux.dev).
+⚠️ Jangan dari Play Store (versinya usang & tak terawat lagi).
+
+**2. Paket dasar + tool build:**
+
+```bash
+pkg update -y && pkg upgrade -y
+pkg install -y python clang libxml2 libffi openssl git
+```
+
+> `tur-repo` **opsional** (cuma butuh kalau mau Python versi ekstra); AI lokal inti nggak wajib.
+
+**3. Deps inti AI (4 paket):**
+
+```bash
+pip install -r requirements-minimal.txt
+```
+
+**4. llama.cpp — WAJIB** ("mesin"-nya; tanpa ini AI nggak jalan).
+Unduh source-nya, lalu build ikuti section **Build llama.cpp** di bawah
+(setelan Vulkan/OpenMP + patch Android Bionic — sudah pas buat HP):
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp ~/llama.cpp
+```
+
+**5. Model ("otak" AI) — unduh `.gguf` ke `~/models/`:**
+
+```bash
+mkdir -p ~/models
+```
+
+Ambil file `.gguf` (mis. Qwen3 4B Instruct Q4) dari **Hugging Face**
+(cari "Qwen3 4B GGUF"), taruh di `~/models/`.
+
+**6. Jalankan:**
+
+```bash
+bash start_mesin.sh
+```
+
+**7. First run:**
+
+- Di dalam AI: `/load <nama-model>` (atau biarkan lazy-load).
+- Coba chat biasa, atau `cari informasi <x>` buat search web.
+- `/help` buat daftar perintah · `/reset` buat kosongin cache web.
+- Web search butuh `SERPER_API_KEY` di `.env` dulu (lihat section **Konfigurasi & Rahasia**).
+
+Rincian tiap langkah → lihat section di bawah.
+
 ## 📦 Persyaratan — MINIMAL
 
 Cukup buat jalanin AI lokal inti:
@@ -67,9 +121,9 @@ mkdir -p ~/models
 
 Di dalam AI: `/load <model>` atau biarkan lazy-load saat dibutuhkan.
 
-## 🔨 Build llama.cpp (opsional — advanced)
+## 🔨 Build llama.cpp (wajib kalau belum ada)
 
-Default-nya AI lokal pakai llama.cpp yang sudah terpasang. Bagian ini buat yang mau **compile sendiri** dengan setelan pas buat device (Vulkan buat GPU, OpenMP buat CPU) + tambal compatibility **Android Bionic**.
+llama.cpp itu **mesin** AI-nya — **wajib** (tanpa ini AI nggak jalan sama sekali). Kalau belum punya / mau setelan yang pas buat device (Vulkan buat GPU, OpenMP buat CPU), build dari source + tambal **Android Bionic** berikut.
 
 **Kenapa flag-nya begitu?**
 
