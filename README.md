@@ -67,6 +67,80 @@ mkdir -p ~/models
 
 Di dalam AI: `/load <model>` atau biarkan lazy-load saat dibutuhkan.
 
+## 🔨 Build llama.cpp (opsional — advanced)
+
+Default-nya AI lokal pakai llama.cpp yang sudah terpasang. Bagian ini buat yang mau **compile sendiri** dengan setelan pas buat device (Vulkan buat GPU, OpenMP buat CPU) + tambal compatibility **Android Bionic**.
+
+**Kenapa flag-nya begitu?**
+
+- `VULKAN=ON` → akselerasi GPU Android; `OPENMP=ON` → parallel di CPU.
+- `NATIVE=OFF` → biar portable (nggak ngunci instruksi CPU host).
+- `CUBLAS / METAL / SYCL = OFF` → nggak relevan di Termux.
+- `LLAMA_SERVER_SUBPROCESS=ON` → fitur subprocess, yang **butuh tambalan** di bawah karena Android Bionic nggak punya `posix_spawn_file_actions_addchdir_np`.
+
+**1) Configure dengan cmake:**
+
+```bash
+cmake -S ~/llama.cpp -B . \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DLLAMA_CUBLAS=OFF \
+  -DLLAMA_METAL=OFF \
+  -DLLAMA_VULKAN=ON \
+  -DLLAMA_SYCL=OFF \
+  -DLLAMA_OPENMP=ON \
+  -DLLAMA_NATIVE=OFF \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DGGML_BACKEND_CPU=ON \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DLLAMA_SERVER_SUBPROCESS=ON
+```
+
+**2) Tambal `subprocess.h` buat Android Bionic** (sebelum build — kalau dilewat, compile **gagal** di `posix_spawn_file_actions_addchdir_np`):
+
+```bash
+python3 - "$HOME/llama.cpp/vendor/sheredom/subprocess.h" <<'PYEOF'
+import sys
+path = sys.argv[1]
+try:
+    with open(path, "r") as fh:
+        content = fh.read()
+
+    old = """#else
+#if defined(__APPLE__) && defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+    posix_error = posix_spawn_file_actions_addchdir_np(&actions, process_cwd);"""
+
+    new = """#elif defined(__ANDROID__) || defined(__BIONIC__)
+    /* vydra-termux-deploy patch: Android Bionic lacks
+     * posix_spawn_file_actions_addchdir[_np]. Skip cwd-changing
+     * rather than fail to build. */
+    posix_error = 0;
+#else
+#if defined(__APPLE__) && defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+    posix_error = posix_spawn_file_actions_addchdir_np(&actions, process_cwd);"""
+
+    if old not in content:
+        print("⚠️ WARN: Target text tidak ditemukan. Mungkin file sudah dipatch atau struktur upstream berubah.")
+        sys.exit(0)
+
+    content = content.replace(old, new, 1)
+    with open(path, "w") as fh:
+        fh.write(content)
+    print("✅ subprocess.h berhasil dipatch untuk Android Bionic!")
+except FileNotFoundError:
+    print("❌ File subprocess.h tidak ditemukan. Pastikan path benar.")
+PYEOF
+```
+
+Script-nya aman: kalau pola source udah berubah atau filenya udah dipatch, dia cuma **warning** terus keluar (gak bikin build gagal).
+
+**3) Build** seperti biasa, misal `cmake --build . -j`.
+
 ## 🔐 Konfigurasi & Rahasia
 
 - **`.env` TIDAK di-commit** (sudah di-`.gitignore`) — isi API key-nya sendiri:
